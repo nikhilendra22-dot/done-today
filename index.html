@@ -11,6 +11,46 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+/* NEON TOUCH EFFECT */
+button, .task, .stat, .panel, select {
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color .2s ease,
+              box-shadow .2s ease,
+              transform .2s ease,
+              background .2s ease;
+}
+
+button:active,
+.task:active {
+  transform: scale(.97);
+  box-shadow: 0 0 12px #51c8ff,
+              0 0 25px #9c72ff88,
+              inset 0 0 12px #51c8ff22;
+}
+
+.btn:active {
+  box-shadow: 0 0 15px #51c8ff,
+              0 0 30px #9c72ff;
+}
+
+.task:active {
+  border-color: #51c8ff;
+}
+
+.check.done {
+  box-shadow: 0 0 12px #51edbd99;
+}
+
+@media (hover:hover) {
+  button:hover,
+  .task:hover {
+    border-color: #51c8ff88;
+    box-shadow: 0 0 15px #51c8ff22;
+  }
+}
 button:focus-visible, input:focus-visible, select:focus-visible {
   outline: none;
   border-color: #51c8ff;
@@ -99,46 +139,6 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   position: relative;
   z-index: 1;
 }
-<style>
-
-/* NEON TOUCH EFFECT */
-button, .task, .stat, .panel, select {
-  -webkit-tap-highlight-color: transparent;
-  transition: border-color .2s ease,
-              box-shadow .2s ease,
-              transform .2s ease,
-              background .2s ease;
-}
-
-button:active,
-.task:active {
-  transform: scale(.97);
-  box-shadow: 0 0 12px #51c8ff,
-              0 0 25px #9c72ff88,
-              inset 0 0 12px #51c8ff22;
-}
-
-.btn:active {
-  box-shadow: 0 0 15px #51c8ff,
-              0 0 30px #9c72ff;
-}
-
-.task:active {
-  border-color: #51c8ff;
-}
-
-.check.done {
-  box-shadow: 0 0 12px #51edbd99;
-}
-
-@media (hover:hover) {
-  button:hover,
-  .task:hover {
-    border-color: #51c8ff88;
-    box-shadow: 0 0 15px #51c8ff22;
-  }
-}
-
 :root{--bg:#080914;--panel:#111426;--panel2:#171b31;--line:#282c48;--blue:#51c8ff;--purple:#9c72ff;--muted:#9298b4;--white:#f5f6ff;--green:#51edbd}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 15% 0%,#19204b 0,transparent 42%),radial-gradient(ellipse at 95% 30%,#29164a 0,transparent 35%),var(--bg);color:var(--white);font-family:"DM Sans",sans-serif;min-height:100vh}
