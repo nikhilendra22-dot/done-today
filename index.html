@@ -1,442 +1,607 @@
-# done-today
-Personal task management system 
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101411">
+<link rel="manifest" href="./manifest.json">
 <title>DONE TODAY</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;padding:24px 15px;min-height:100vh;
+ background:#101411;color:#fff;font-family:Arial,sans-serif;
+ display:flex;justify-content:center;align-items:center
 }
-
-body {
-  margin: 0;
-  padding: 25px 15px;
-  font-family: Arial, sans-serif;
-  background: #101411;
-  color: #fff;
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.shell{width:100%;max-width:480px}
+.brand{font-size:24px;font-weight:800;letter-spacing:1px}
+.brand span,.logo span{color:#a4e6a8}
+.tagline,.subtitle{color:#9da89f;font-size:14px}
+.tagline{margin:8px 0 25px}
+.panel,.app{
+ background:#1b211d;padding:25px;border-radius:20px;
+ border:1px solid #343d36;width:100%
 }
-
-.app {
-  max-width: 480px;
-  margin: 25px auto;
-  background: #1b211d;
-  padding: 25px;
-  border-radius: 20px;
-  border: 1px solid #343d36;
+h1{font-size:26px;margin:0 0 8px}
+.sub{color:#9da89f;font-size:14px;line-height:1.5;margin-bottom:22px}
+.field{display:block;margin:15px 0}
+.field span{display:block;color:#c4cec6;font-size:12px;margin-bottom:8px}
+input{
+ width:100%;min-width:0;padding:14px;
+ border:1px solid #424d44;border-radius:10px;
+ background:#272f29;color:white;outline:none
 }
-
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+input:focus{border-color:#a4e6a8}
+.primary{
+ width:100%;padding:14px;border:0;border-radius:10px;
+ background:#a4e6a8;color:#142016;font-weight:bold;margin-top:8px
 }
-
-.logo {
-  font-size: 23px;
-  font-weight: bold;
-  letter-spacing: 1px;
+.primary:disabled{opacity:.5}
+.secondary,.signout{
+ background:transparent;border:1px solid #414d43;
+ color:#c8d2ca;border-radius:10px;padding:12px
 }
-
-.logo span {
-  color: #a4e6a8;
+.secondary{width:100%;margin-top:10px}
+.link{
+ display:block;background:none;border:0;color:#a4e6a8;
+ margin:15px auto;padding:5px;font-size:13px
 }
-
-.date {
-  color: #a5afa7;
-  font-size: 12px;
-  margin-top: 8px;
+.notice{
+ display:none;padding:12px;border-radius:10px;
+ background:#29372d;color:#c7f2cb;
+ font-size:13px;line-height:1.5;margin-bottom:15px;
+ overflow-wrap:anywhere
 }
-
-.greeting {
-  margin-top: 35px;
-  font-size: 25px;
+.notice.error{background:#402b2b;color:#ffc5c5}
+.muted{font-size:12px;color:#9da89f;text-align:center;line-height:1.5;margin-top:18px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-size:22px;font-weight:bold;letter-spacing:1px}
+.user-area{display:flex;align-items:center;gap:8px;min-width:0}
+.user-email{font-size:11px;color:#9da89f;max-width:115px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.signout{font-size:11px;padding:9px}
+.date{color:#a5afa7;font-size:12px;margin-top:8px}
+.greeting{margin-top:32px;font-size:25px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:25px 0}
+.stat{background:#272f29;padding:15px 8px;border-radius:12px;text-align:center}
+.stat h2{margin:0;font-size:25px}
+.stat p{color:#aab4ac;font-size:11px;margin-bottom:0}
+.progress-info{display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px}
+.progress-bar{height:9px;background:#39433b;border-radius:20px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:#a4e6a8;transition:width .3s}
+.add-section{display:flex;gap:8px;margin-top:28px}
+.add-section input{flex:1}
+.add-btn{
+ background:#a4e6a8;color:#142016;border:0;
+ border-radius:10px;padding:12px 15px;font-weight:bold
 }
-
-.subtitle {
-  color: #9da89f;
-  font-size: 14px;
+.section-title{margin:28px 0 15px;font-size:16px}
+ul{list-style:none;padding:0;margin:0}
+.task{
+ display:flex;align-items:center;gap:10px;
+ background:#272f29;padding:14px;border-radius:11px;margin-bottom:10px
 }
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin: 25px 0;
+.task-text{flex:1;overflow-wrap:anywhere;font-size:14px}
+.task.completed .task-text{text-decoration:line-through;color:#89958c}
+.check-btn{
+ width:23px;height:23px;padding:0;border:1px solid #9aa89c;
+ border-radius:50%;background:transparent;color:#142016;flex-shrink:0
 }
-
-.stat {
-  background: #272f29;
-  padding: 15px 8px;
-  border-radius: 12px;
-  text-align: center;
+.task.completed .check-btn{background:#a4e6a8;border-color:#a4e6a8}
+.delete-btn{background:transparent;color:#ed8c8c;padding:5px;border:0}
+.empty{text-align:center;color:#87928a;padding:25px 5px;font-size:14px}
+.clear-btn{
+ width:100%;margin-top:18px;background:transparent;
+ color:#a4e6a8;border:1px solid #414d43;border-radius:10px;padding:12px
 }
-
-.stat h2 {
-  margin: 0;
-  font-size: 25px;
-}
-
-.stat p {
-  color: #aab4ac;
-  font-size: 11px;
-  margin-bottom: 0;
-}
-
-.progress-info {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  margin-bottom: 10px;
-}
-
-.progress-bar {
-  height: 9px;
-  background: #39433b;
-  border-radius: 20px;
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  width: 0%;
-  background: #a4e6a8;
-  transition: width 0.3s;
-}
-
-.add-section {
-  display: flex;
-  gap: 8px;
-  margin-top: 30px;
-}
-
-input {
-  min-width: 0;
-  flex: 1;
-  padding: 14px;
-  border: 1px solid #424d44;
-  border-radius: 10px;
-  background: #272f29;
-  color: white;
-  outline: none;
-  font-size: 14px;
-}
-
-input:focus {
-  border-color: #a4e6a8;
-}
-
-button {
-  cursor: pointer;
-  border: none;
-  border-radius: 10px;
-  padding: 12px 15px;
-  font-weight: bold;
-}
-
-.add-btn {
-  background: #a4e6a8;
-  color: #142016;
-}
-
-.section-title {
-  margin-top: 30px;
-  margin-bottom: 15px;
-  font-size: 16px;
-}
-
-ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.task {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: #272f29;
-  padding: 14px;
-  border-radius: 11px;
-  margin-bottom: 10px;
-}
-
-.task-text {
-  flex: 1;
-  overflow-wrap: anywhere;
-  font-size: 14px;
-}
-
-.task.completed .task-text {
-  text-decoration: line-through;
-  color: #89958c;
-}
-
-.check-btn {
-  width: 23px;
-  height: 23px;
-  padding: 0;
-  border: 1px solid #9aa89c;
-  border-radius: 50%;
-  background: transparent;
-  color: #142016;
-  flex-shrink: 0;
-}
-
-.task.completed .check-btn {
-  background: #a4e6a8;
-  border-color: #a4e6a8;
-}
-
-.delete-btn {
-  background: transparent;
-  color: #ed8c8c;
-  padding: 5px;
-  font-size: 17px;
-}
-
-.empty {
-  text-align: center;
-  color: #87928a;
-  padding: 25px 5px;
-  font-size: 14px;
-}
-
-.clear-btn {
-  width: 100%;
-  margin-top: 18px;
-  background: transparent;
-  color: #a4e6a8;
-  border: 1px solid #414d43;
-}
-
-.footer {
-  text-align: center;
-  margin-top: 30px;
-  color: #78847b;
-  font-size: 11px;
-}
+.clear-btn:disabled{opacity:.35}
+.footer{text-align:center;margin-top:25px;color:#78847b;font-size:11px}
+@media(max-width:380px){.panel,.app{padding:19px}}
 </style>
 </head>
 
 <body>
+<div class="shell">
 
-<div class="app">
+<!-- LOGIN / SIGNUP -->
+<div id="authView">
+ <div class="brand">DONE <span>TODAY.</span></div>
+ <p class="tagline">Small steps. Consistent progress.</p>
 
-  <div class="header">
-    <div class="logo">DONE <span>TODAY.</span></div>
-    <div>✦</div>
+ <section class="panel">
+  <div id="notice" class="notice" role="status" aria-live="polite"></div>
+
+  <div id="loginForm">
+   <h1>Welcome back.</h1>
+   <p class="sub">Sign in to pick up where you left off.</p>
+
+   <label class="field">
+    <span>Email address</span>
+    <input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com">
+   </label>
+
+   <label class="field">
+    <span>Password</span>
+    <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password">
+   </label>
+
+   <button class="primary" id="loginBtn">Sign in</button>
+   <button class="link" id="forgotBtn">Forgot password?</button>
+   <button class="secondary" id="showSignup">Create an account</button>
   </div>
 
-  <div class="date" id="date"></div>
+  <div id="signupForm" class="hidden">
+   <h1>Create account.</h1>
+   <p class="sub">A little progress, every day.</p>
 
-  <div class="greeting">Make today count.</div>
-  <div class="subtitle">Small steps. Consistent progress.</div>
+   <label class="field">
+    <span>Your name</span>
+    <input id="signupName" type="text" maxlength="60" autocomplete="name" placeholder="Your name">
+   </label>
 
-  <div class="stats">
-    <div class="stat">
-      <h2 id="total">0</h2>
-      <p>TOTAL</p>
-    </div>
-    <div class="stat">
-      <h2 id="completed">0</h2>
-      <p>DONE</p>
-    </div>
-    <div class="stat">
-      <h2 id="pending">0</h2>
-      <p>PENDING</p>
-    </div>
+   <label class="field">
+    <span>Email address</span>
+    <input id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com">
+   </label>
+
+   <label class="field">
+    <span>Password (minimum 8 characters)</span>
+    <input id="signupPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Create password">
+   </label>
+
+   <button class="primary" id="signupBtn">Create account</button>
+   <button class="link" id="showLogin">Already registered? Sign in</button>
   </div>
 
-  <div class="progress-info">
-    <span>Daily progress</span>
-    <span id="percentage">0%</span>
+  <div id="resetForm" class="hidden">
+   <h1>Reset password.</h1>
+   <p class="sub">Enter your email to receive a reset link.</p>
+   <label class="field">
+    <span>Email address</span>
+    <input id="resetEmail" type="email" autocomplete="email" placeholder="you@example.com">
+   </label>
+   <button class="primary" id="resetBtn">Send reset link</button>
+   <button class="link" id="resetBack">Back to sign in</button>
   </div>
 
-  <div class="progress-bar">
-    <div class="progress-fill" id="progress"></div>
+  <div id="newPasswordForm" class="hidden">
+   <h1>New password.</h1>
+   <p class="sub">Choose a secure password with at least 8 characters.</p>
+   <label class="field">
+    <span>New password</span>
+    <input id="newPassword" type="password" minlength="8" autocomplete="new-password">
+   </label>
+   <button class="primary" id="savePasswordBtn">Update password</button>
   </div>
 
-  <form class="add-section" id="taskForm">
-    <input
-      id="taskInput"
-      type="text"
-      placeholder="What needs to be done?"
-      maxlength="100"
-      autocomplete="off"
-    >
-    <button class="add-btn" type="submit">+ Add</button>
-  </form>
-
-  <div class="section-title">YOUR TASKS</div>
-
-  <ul id="taskList"></ul>
-
-  <button class="clear-btn" id="clearBtn">
-    Clear completed tasks
-  </button>
-
-  <div class="footer">
-    BUILT WITH PURPOSE. ONE DAY AT A TIME.
-  </div>
-
+  <p class="muted">Your account keeps your tasks private and synced.</p>
+ </section>
 </div>
 
+<!-- MAIN APP -->
+<main id="appView" class="app hidden">
+ <div class="header">
+  <div class="logo">DONE <span>TODAY.</span></div>
+  <div class="user-area">
+   <span id="userEmail" class="user-email"></span>
+   <button class="signout" id="signoutBtn">Sign out</button>
+  </div>
+ </div>
+
+ <div class="date" id="date"></div>
+ <div class="greeting" id="greeting">Make today count.</div>
+ <div class="subtitle">Small steps. Consistent progress.</div>
+
+ <div class="stats">
+  <div class="stat"><h2 id="total">0</h2><p>TOTAL</p></div>
+  <div class="stat"><h2 id="completed">0</h2><p>DONE</p></div>
+  <div class="stat"><h2 id="pending">0</h2><p>PENDING</p></div>
+ </div>
+
+ <div class="progress-info">
+  <span>Daily progress</span>
+  <span id="percentage">0%</span>
+ </div>
+
+ <div class="progress-bar">
+  <div class="progress-fill" id="progress"></div>
+ </div>
+
+ <form class="add-section" id="taskForm">
+  <input id="taskInput" type="text" maxlength="100" placeholder="What needs to be done?" required>
+  <button class="add-btn" type="submit">+ Add</button>
+ </form>
+
+ <div class="section-title">YOUR TASKS</div>
+ <ul id="taskList"></ul>
+
+ <button class="clear-btn" id="clearBtn">Clear completed tasks</button>
+ <div class="footer">BUILT WITH PURPOSE. ONE DAY AT A TIME.</div>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-const input = document.getElementById("taskInput");
-const taskList = document.getElementById("taskList");
+// SUPABASE CONNECTION
+const SUPABASE_URL = "https://mzxnsnbdpoogrogummxs.supabase.co";
+const SUPABASE_KEY = "sb_publishable_O1l3keiGxcmirZHu6p3Mxg_BlCPHEhC";
 
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
 let tasks = [];
+let busy = false;
 
-try {
-  tasks = JSON.parse(
-    localStorage.getItem("doneTodayTasks")
-  ) || [];
-  if (!Array.isArray(tasks)) tasks = [];
-} catch (error) {
-  tasks = [];
+const $ = id => document.getElementById(id);
+
+// NOTIFICATIONS
+function message(text, error=false) {
+ const box=$("notice");
+ box.textContent=text;
+ box.classList.toggle("error",error);
+ box.style.display="block";
+}
+function clearMessage() {
+ $("notice").textContent="";
+ $("notice").style.display="none";
+}
+function showForm(id) {
+ ["loginForm","signupForm","resetForm","newPasswordForm"].forEach(x=>{
+  $(x).classList.add("hidden");
+ });
+ $(id).classList.remove("hidden");
+ clearMessage();
+}
+function setBusy(value) {
+ busy=value;
+ ["loginBtn","signupBtn","resetBtn","savePasswordBtn"].forEach(id=>{
+  $(id).disabled=value;
+ });
+}
+function errorText(error) {
+ return error?.message || "Something went wrong. Please try again.";
 }
 
-document.getElementById("date").textContent =
-  new Date().toLocaleDateString("en-IN", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric"
-  });
+// AUTHENTICATION
+async function login() {
+ if(busy)return;
+ const email=$("loginEmail").value.trim();
+ const password=$("loginPassword").value;
+ if(!email || !password){message("Enter your email and password.",true);return;}
 
-function saveTasks() {
-  localStorage.setItem(
-    "doneTodayTasks",
-    JSON.stringify(tasks)
-  );
+ setBusy(true);
+ const {error}=await db.auth.signInWithPassword({email,password});
+ setBusy(false);
+
+ if(error)message(errorText(error),true);
 }
 
-function addTask(text) {
-  if (!text.trim()) return;
+async function signup() {
+ if(busy)return;
+ const name=$("signupName").value.trim();
+ const email=$("signupEmail").value.trim();
+ const password=$("signupPassword").value;
 
-  tasks.push({
-    id: Date.now() + Math.random(),
-    text: text.trim(),
-    completed: false
-  });
+ if(!email || password.length<8){
+  message("Enter a valid email and password with at least 8 characters.",true);
+  return;
+ }
 
-  saveTasks();
-  render();
-}
-
-function toggleTask(id) {
-  tasks = tasks.map(task =>
-    task.id === id
-      ? {...task, completed: !task.completed}
-      : task
-  );
-
-  saveTasks();
-  render();
-}
-
-function deleteTask(id) {
-  tasks = tasks.filter(task => task.id !== id);
-  saveTasks();
-  render();
-}
-
-function clearCompleted() {
-  tasks = tasks.filter(task => !task.completed);
-  saveTasks();
-  render();
-}
-
-function render() {
-  const total = tasks.length;
-  const completed = tasks.filter(
-    task => task.completed
-  ).length;
-
-  const pending = total - completed;
-
-  const percent = total === 0
-    ? 0
-    : Math.round((completed / total) * 100);
-
-  document.getElementById("total").textContent = total;
-  document.getElementById("completed").textContent = completed;
-  document.getElementById("pending").textContent = pending;
-  document.getElementById("percentage").textContent =
-    percent + "%";
-
-  document.getElementById("progress").style.width =
-    percent + "%";
-
-  taskList.innerHTML = "";
-
-  if (total === 0) {
-    const empty = document.createElement("div");
-    empty.className = "empty";
-    empty.textContent = "No tasks yet. Add your first task!";
-    taskList.appendChild(empty);
+ setBusy(true);
+ const {data,error}=await db.auth.signUp({
+  email,password,
+  options:{
+   data:{full_name:name},
+   emailRedirectTo:location.origin+location.pathname
   }
+ });
+ setBusy(false);
 
-  tasks.forEach(task => {
-    const li = document.createElement("li");
-    li.className = "task";
+ if(error){message(errorText(error),true);return;}
 
-    if (task.completed) {
-      li.classList.add("completed");
+ if(data.session){
+  openApp(data.session.user);
+ }else{
+  showForm("loginForm");
+  message("Account created! Check your email and verify your account before signing in.");
+ }
+}
+
+async function resetPassword() {
+ if(busy)return;
+ const email=$("resetEmail").value.trim();
+ if(!email){message("Enter your email address.",true);return;}
+
+ setBusy(true);
+ const {error}=await db.auth.resetPasswordForEmail(email,{
+  redirectTo:location.origin+location.pathname
+ });
+ setBusy(false);
+
+ if(error)message(errorText(error),true);
+ else message("If an account exists for this email, a password reset link has been sent.");
+}
+
+async function updatePassword() {
+ if(busy)return;
+ const password=$("newPassword").value;
+ if(password.length<8){message("Password must contain at least 8 characters.",true);return;}
+
+ setBusy(true);
+ const {error}=await db.auth.updateUser({password});
+ setBusy(false);
+
+ if(error){message(errorText(error),true);return;}
+
+ message("Password updated successfully.");
+ const {data}=await db.auth.getUser();
+ if(data.user)openApp(data.user);
+}
+
+async function logout() {
+ const {error}=await db.auth.signOut();
+ if(error)message(errorText(error),true);
+}
+
+// SCREEN MANAGEMENT
+function showLoginScreen() {
+ currentUser=null;
+ tasks=[];
+ $("appView").classList.add("hidden");
+ $("authView").classList.remove("hidden");
+ showForm("loginForm");
+}
+
+function openApp(user) {
+ currentUser=user;
+ $("authView").classList.add("hidden");
+ $("appView").classList.remove("hidden");
+ $("userEmail").textContent=user.email || "";
+
+ const name=user.user_metadata?.full_name;
+ $("greeting").textContent=name
+  ? "Make today count, "+name.split(" ")[0]+"."
+  : "Make today count.";
+
+ loadTasks();
+}
+
+// DATABASE
+async function loadTasks() {
+ if(!currentUser)return;
+
+ $("taskList").innerHTML='<div class="empty">Loading your tasks...</div>';
+
+ const {data,error}=await db.from("tasks")
+  .select("id,title,category,completed,created_at")
+  .eq("user_id",currentUser.id)
+  .order("created_at",{ascending:true});
+
+ if(error){
+  message("Couldn't load tasks: "+error.message,true);
+  return;
+ }
+
+ tasks=data || [];
+
+ // TRANSFER OLD LOCAL TASKS ON FIRST LOGIN
+ const migrationKey="doneTodayMigrated_"+currentUser.id;
+
+ if(!localStorage.getItem(migrationKey)){
+  let old=[];
+  try{
+   old=JSON.parse(localStorage.getItem("doneTodayTasks")||"[]");
+   if(!Array.isArray(old))old=[];
+  }catch(e){old=[];}
+
+  if(old.length && tasks.length===0){
+   const rows=old
+    .filter(t=>t && typeof t.text==="string" && t.text.trim())
+    .map(t=>({
+     user_id:currentUser.id,
+     title:t.text.trim(),
+     category:"Personal",
+     completed:!!t.completed
+    }));
+
+   if(rows.length){
+    const {data:inserted,error:insertError}=await db
+     .from("tasks").insert(rows)
+     .select("id,title,category,completed,created_at");
+
+    if(insertError){
+     message("Old tasks couldn't be transferred: "+insertError.message,true);
+     render();
+     return;
     }
+    tasks=inserted || [];
+   }
+  }
 
-    const check = document.createElement("button");
-    check.className = "check-btn";
-    check.textContent = task.completed ? "✓" : "";
-    check.setAttribute("aria-label", "Toggle task");
+  localStorage.setItem(migrationKey,"1");
+  localStorage.removeItem("doneTodayTasks");
+ }
 
-    check.addEventListener("click", () => {
-      toggleTask(task.id);
-    });
-
-    const text = document.createElement("span");
-    text.className = "task-text";
-    text.textContent = task.text;
-
-    const del = document.createElement("button");
-    del.className = "delete-btn";
-    del.textContent = "✕";
-    del.setAttribute("aria-label", "Delete task");
-
-    del.addEventListener("click", () => {
-      deleteTask(task.id);
-    });
-
-    li.append(check, text, del);
-    taskList.appendChild(li);
-  });
-
-  document.getElementById("clearBtn").disabled =
-    completed === 0;
+ render();
 }
 
-document.getElementById("taskForm").addEventListener(
-  "submit",
-  function(event) {
-    event.preventDefault();
-    addTask(input.value);
-    input.value = "";
-    input.focus();
-  }
-);
+async function addTask(title) {
+ if(!currentUser || !title.trim())return;
 
-document.getElementById("clearBtn").addEventListener(
-  "click",
-  clearCompleted
-);
+ const {data,error}=await db.from("tasks")
+  .insert({
+   user_id:currentUser.id,
+   title:title.trim(),
+   category:"Personal",
+   completed:false
+  })
+  .select("id,title,category,completed,created_at")
+  .single();
 
-render();
+ if(error){message("Couldn't save task: "+error.message,true);return;}
+
+ tasks.push(data);
+ render();
+}
+
+async function toggleTask(id) {
+ const task=tasks.find(t=>t.id===id);
+ if(!task)return;
+
+ const {error}=await db.from("tasks")
+  .update({completed:!task.completed})
+  .eq("id",id)
+  .eq("user_id",currentUser.id);
+
+ if(error){message("Couldn't update task: "+error.message,true);return;}
+
+ task.completed=!task.completed;
+ render();
+}
+
+async function deleteTask(id) {
+ const {error}=await db.from("tasks")
+  .delete()
+  .eq("id",id)
+  .eq("user_id",currentUser.id);
+
+ if(error){message("Couldn't delete task: "+error.message,true);return;}
+
+ tasks=tasks.filter(t=>t.id!==id);
+ render();
+}
+
+async function clearCompleted() {
+ const ids=tasks.filter(t=>t.completed).map(t=>t.id);
+ if(!ids.length)return;
+
+ const {error}=await db.from("tasks")
+  .delete()
+  .eq("user_id",currentUser.id)
+  .in("id",ids);
+
+ if(error){message("Couldn't clear tasks: "+error.message,true);return;}
+
+ tasks=tasks.filter(t=>!t.completed);
+ render();
+}
+
+// DISPLAY TASKS
+function render() {
+ const total=tasks.length;
+ const completed=tasks.filter(t=>t.completed).length;
+ const pending=total-completed;
+ const percent=total===0?0:Math.round(completed/total*100);
+
+ $("total").textContent=total;
+ $("completed").textContent=completed;
+ $("pending").textContent=pending;
+ $("percentage").textContent=percent+"%";
+ $("progress").style.width=percent+"%";
+
+ $("taskList").innerHTML="";
+
+ if(total===0){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="No tasks yet. Add your first task!";
+  $("taskList").appendChild(empty);
+ }
+
+ tasks.forEach(task=>{
+  const li=document.createElement("li");
+  li.className="task";
+  if(task.completed)li.classList.add("completed");
+
+  const check=document.createElement("button");
+  check.className="check-btn";
+  check.textContent=task.completed?"✓":"";
+  check.setAttribute("aria-label","Complete task");
+  check.addEventListener("click",()=>toggleTask(task.id));
+
+  const text=document.createElement("span");
+  text.className="task-text";
+  text.textContent=task.title;
+
+  const del=document.createElement("button");
+  del.className="delete-btn";
+  del.textContent="✕";
+  del.setAttribute("aria-label","Delete task");
+  del.addEventListener("click",()=>deleteTask(task.id));
+
+  li.append(check,text,del);
+  $("taskList").appendChild(li);
+ });
+
+ $("clearBtn").disabled=completed===0;
+}
+
+// BUTTON EVENTS
+$("loginBtn").addEventListener("click",login);
+$("signupBtn").addEventListener("click",signup);
+$("resetBtn").addEventListener("click",resetPassword);
+$("savePasswordBtn").addEventListener("click",updatePassword);
+$("showSignup").addEventListener("click",()=>showForm("signupForm"));
+$("showLogin").addEventListener("click",()=>showForm("loginForm"));
+$("resetBack").addEventListener("click",()=>showForm("loginForm"));
+
+$("forgotBtn").addEventListener("click",()=>{
+ $("resetEmail").value=$("loginEmail").value;
+ showForm("resetForm");
+});
+
+$("signoutBtn").addEventListener("click",logout);
+$("clearBtn").addEventListener("click",clearCompleted);
+
+$("taskForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const value=$("taskInput").value.trim();
+ if(!value)return;
+
+ $("taskInput").value="";
+ await addTask(value);
+ $("taskInput").focus();
+});
+
+// DATE
+$("date").textContent=new Date().toLocaleDateString("en-IN",{
+ weekday:"long",day:"numeric",month:"long",year:"numeric"
+});
+
+// AUTH SESSION
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY"){
+  $("authView").classList.remove("hidden");
+  $("appView").classList.add("hidden");
+  showForm("newPasswordForm");
+  return;
+ }
+
+ if(session?.user){
+  if(currentUser?.id!==session.user.id)openApp(session.user);
+ }else if(event==="SIGNED_OUT"){
+  showLoginScreen();
+ }
+});
+
+// INITIAL SESSION CHECK
+(async()=>{
+ const {data,error}=await db.auth.getSession();
+
+ if(error){
+  showLoginScreen();
+  message(error.message,true);
+  return;
+ }
+
+ if(data.session?.user)openApp(data.session.user);
+ else showLoginScreen();
+})();
 </script>
-
 </body>
 </html>
