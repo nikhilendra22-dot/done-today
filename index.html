@@ -406,6 +406,293 @@ db.auth.onAuthStateChange((event)=>{
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));
 }
+/* ==========================================
+   DONE TODAY 2.0 — FOUR FEATURE UPGRADE
+   Dashboard + Streaks + Achievements + GAI
+========================================== */
+
+const GAI_ENDPOINT = ""; 
+// Add your secure Supabase Edge Function URL here
+// when your AI backend is ready.
+
+const achievementKey = () => 
+  "done_today_achievements_" + currentUser.id;
+
+const achievementList = [
+  {id:"first",name:"First Step",desc:"Complete your first task",icon:"🌱",test:(n,s)=>n>=1},
+  {id:"five",name:"Getting Serious",desc:"Complete 5 tasks",icon:"⚡",test:(n,s)=>n>=5},
+  {id:"twenty",name:"Unstoppable",desc:"Complete 20 tasks",icon:"🔥",test:(n,s)=>n>=20},
+  {id:"fifty",name:"Machine Mode",desc:"Complete 50 tasks",icon:"🚀",test:(n,s)=>n>=50},
+  {id:"hundred",name:"Century Club",desc:"Complete 100 tasks",icon:"🏆",test:(n,s)=>n>=100},
+  {id:"streak3",name:"Consistency",desc:"Maintain a 3-day streak",icon:"📅",test:(n,s)=>s>=3},
+  {id:"streak7",name:"One Week Strong",desc:"Maintain a 7-day streak",icon:"💎",test:(n,s)=>s>=7},
+  {id:"streak30",name:"Legend",desc:"Maintain a 30-day streak",icon:"👑",test:(n,s)=>s>=30}
+];
+
+const extraStyle = document.createElement("style");
+extraStyle.textContent = `
+.extra-panel{margin-top:17px}
+.extra-title{font:600 17px "Space Grotesk";margin-bottom:15px}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.day-cell{text-align:center;font-size:10px;color:var(--muted)}
+.day-circle{height:34px;width:34px;margin:8px auto;border-radius:11px;
+display:grid;place-items:center;background:#252a43;border:1px solid #383e5d}
+.day-circle.active{background:linear-gradient(140deg,#51c8ff,#9c72ff);color:#080914}
+.achievement-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.achievement{padding:13px;background:#ffffff08;border:1px solid #ffffff15;border-radius:15px}
+.achievement.locked{opacity:.4;filter:grayscale(1)}
+.achievement-icon{font-size:25px}
+.achievement b{display:block;font-size:12px;margin:7px 0 4px}
+.achievement small{font-size:10px;color:var(--muted)}
+.gai-card{background:linear-gradient(140deg,#172a46,#292047);border:1px solid #6376b0}
+.gai-orb{width:43px;height:43px;border-radius:50%;background:linear-gradient(135deg,#51c8ff,#a477ff);box-shadow:0 0 25px #51c8ff77;display:grid;place-items:center;font-size:22px}
+.gai-message{font-size:13px;line-height:1.7;color:#e1e8ff;margin:15px 0}
+.extra-actions{display:flex;gap:8px;flex-wrap:wrap}
+.extra-actions button{flex:1;min-width:100px}
+.unlock-toast{animation:rise .3s ease}
+`;
+
+document.head.appendChild(extraStyle);
+
+function getUnlocked(){
+ try{return JSON.parse(localStorage.getItem(achievementKey())||"[]")}
+ catch{return []}
+}
+
+function saveUnlocked(data){
+ localStorage.setItem(achievementKey(),JSON.stringify(data));
+}
+
+function checkAchievements(){
+ const total=tasks.filter(t=>t.completed).length;
+ const streak=streaks().cur;
+ const unlocked=getUnlocked();
+ const fresh=[];
+
+ achievementList.forEach(a=>{
+   if(a.test(total,streak)&&!unlocked.includes(a.id)){
+     unlocked.push(a.id);
+     fresh.push(a);
+   }
+ });
+
+ saveUnlocked(unlocked);
+
+ fresh.forEach((a,i)=>{
+   setTimeout(()=>notify("🏆 Achievement unlocked: "+a.name),i*2500);
+ });
+}
+
+function buildExtras(){
+ if(!currentUser)return;
+
+ let host=$("extraFeatures");
+ if(!host){
+   host=document.createElement("div");
+   host.id="extraFeatures";
+   $("viewToday").appendChild(host);
+ }
+
+ const completed=tasks.filter(t=>t.completed).length;
+ const streak=streaks();
+ const unlocked=getUnlocked();
+ const today=ymd(new Date());
+
+ const week=[];
+ for(let i=6;i>=0;i--){
+   const d=new Date();
+   d.setDate(d.getDate()-i);
+   const key=ymd(d);
+   const count=tasks.filter(t=>
+     t.completed&&t.completed_at&&
+     ymd(new Date(t.completed_at))===key
+   ).length;
+   week.push({
+     label:d.toLocaleDateString("en-IN",{weekday:"short"}),
+     count,
+     today:i===0
+   });
+ }
+
+ host.innerHTML=`
+ <section class="panel extra-panel">
+   <div class="eyebrow">YOUR CONSISTENCY</div>
+   <div class="extra-title">Seven-day activity</div>
+   <div class="week-grid">
+    ${week.map(d=>`
+      <div class="day-cell">
+       ${d.label}
+       <div class="day-circle ${d.count?"active":""}">
+        ${d.count||"·"}
+       </div>
+      </div>
+    `).join("")}
+   </div>
+   <div class="stats">
+    <div class="stat"><b>${streak.cur} 🔥</b><small>CURRENT STREAK</small></div>
+    <div class="stat"><b>${streak.best}</b><small>BEST STREAK</small></div>
+    <div class="stat"><b>${completed}</b><small>TOTAL WINS</small></div>
+   </div>
+ </section>
+
+ <section class="panel extra-panel">
+   <div class="section-head" style="margin-top:0">
+    <h2>🏆 Achievements</h2>
+    <span class="count">${unlocked.length}/${achievementList.length}</span>
+   </div>
+   <div class="achievement-grid">
+    ${achievementList.map(a=>`
+      <div class="achievement ${unlocked.includes(a.id)?"":"locked"}">
+       <div class="achievement-icon">${a.icon}</div>
+       <b>${a.name}</b>
+       <small>${a.desc}</small>
+       <small style="display:block;margin-top:7px">
+        ${unlocked.includes(a.id)?"✓ UNLOCKED":"🔒 LOCKED"}
+       </small>
+      </div>
+    `).join("")}
+   </div>
+ </section>
+
+ <section class="panel extra-panel gai-card">
+   <div style="display:flex;align-items:center;gap:12px">
+    <div class="gai-orb">✦</div>
+    <div>
+     <div style="font:700 17px 'Space Grotesk'">GAI</div>
+     <div class="eyebrow">YOUR PERSONAL ADVISOR</div>
+    </div>
+   </div>
+   <div class="gai-message" id="gaiMessage">
+    Loading your daily insight...
+   </div>
+   <div class="extra-actions">
+    <button class="btn" onclick="refreshGAI()">Get advice</button>
+    <button class="btn secondary" onclick="speakGAI()">🔊 Speak</button>
+   </div>
+ </section>
+ `;
+
+ generateGAIInsight();
+}
+
+function generateGAIInsight(){
+ const el=$("gaiMessage");
+ if(!el||!currentUser)return;
+
+ const today=todayTasks();
+ const completed=today.filter(t=>t.completed).length;
+ const remaining=today.length-completed;
+ const percentage=today.length?
+ Math.round(completed/today.length*100):0;
+ const streak=streaks().cur;
+
+ let advice;
+
+ if(today.length===0){
+   advice="Your day is waiting for you. Add one meaningful task. Don't plan an entire new life in one sitting. Start with one action.";
+ }else if(remaining===0){
+   advice="Mission accomplished! You completed every task today. Use your remaining time to rest, learn or prepare for tomorrow.";
+ }else if(percentage>=70){
+   advice="You're almost there! "+remaining+" task(s) remain. Protect your momentum and finish what you started.";
+ }else if(completed===0){
+   advice="You haven't completed a task yet. Stop waiting for motivation. Pick the smallest task and finish it now.";
+ }else{
+   advice="You've completed "+completed+" out of "+today.length+" tasks. There are "+remaining+" left. Focus on the next one instead of worrying about the entire list.";
+ }
+
+ if(streak>=3){
+   advice+=" Your "+streak+"-day streak is worth protecting.";
+ }
+
+ el.textContent=advice;
+}
+
+function refreshGAI(){
+ generateGAIInsight();
+ notify("GAI has refreshed your daily insight.");
+}
+
+function speakGAI(){
+ const text=$("gaiMessage")?.textContent;
+ if(!text)return;
+
+ if(!("speechSynthesis" in window)){
+   notify("Speech is not supported on this device.");
+   return;
+ }
+
+ speechSynthesis.cancel();
+ const speech=new SpeechSynthesisUtterance(text);
+ speech.lang="en-IN";
+ speech.rate=0.95;
+ speech.pitch=1.05;
+ speechSynthesis.speak(speech);
+}
+
+/* Optional secure AI backend integration.
+   The endpoint must accept authenticated POST requests
+   and return { reply: "..." }.
+*/
+async function askGAI(question){
+ if(!GAI_ENDPOINT){
+   refreshGAI();
+   return;
+ }
+
+ const {data,error}=await db.auth.getSession();
+ if(error||!data.session){
+   notify("Please sign in again.");
+   return;
+ }
+
+ try{
+   const response=await fetch(GAI_ENDPOINT,{
+     method:"POST",
+     headers:{
+       "Content-Type":"application/json",
+       "Authorization":"Bearer "+data.session.access_token
+     },
+     body:JSON.stringify({
+       question,
+       completed:tasks.filter(t=>t.completed).length,
+       remaining:todayTasks().filter(t=>!t.completed).length,
+       streak:streaks().cur
+     })
+   });
+
+   if(!response.ok)throw new Error("Advisor unavailable");
+
+   const result=await response.json();
+   $("gaiMessage").textContent=result.reply||"No advice received.";
+ }catch(e){
+   notify("GAI connection failed. Showing offline advice.");
+   generateGAIInsight();
+ }
+}
+
+/* CONNECT THE FOUR FEATURES TO YOUR EXISTING RENDER */
+
+const originalRender=render;
+
+render=function(){
+ originalRender();
+ if(currentUser){
+   checkAchievements();
+   buildExtras();
+ }
+};
+
+/* INITIALIZE DATE AND DASHBOARD */
+
+const originalEnterApp=enterApp;
+
+enterApp=async function(user){
+ await originalEnterApp(user);
+ buildExtras();
+};
+
+console.log("DONE TODAY 2.0 upgrade loaded.");
+
 </script>
 </body>
 </html>
