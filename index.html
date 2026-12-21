@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,144 +5,37 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080914">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>DONE TODAY</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-
-/* NEON TOUCH EFFECT */
-button, .task, .stat, .panel, select {
-  -webkit-tap-highlight-color: transparent;
-  transition: border-color .2s ease,
-              box-shadow .2s ease,
-              transform .2s ease,
-              background .2s ease;
-}
-
-button:active,
-.task:active {
-  transform: scale(.97);
-  box-shadow: 0 0 12px #51c8ff,
-              0 0 25px #9c72ff88,
-              inset 0 0 12px #51c8ff22;
-}
-
-.btn:active {
-  box-shadow: 0 0 15px #51c8ff,
-              0 0 30px #9c72ff;
-}
-
-.task:active {
-  border-color: #51c8ff;
-}
-
-.check.done {
-  box-shadow: 0 0 12px #51edbd99;
-}
-
-@media (hover:hover) {
-  button:hover,
-  .task:hover {
-    border-color: #51c8ff88;
-    box-shadow: 0 0 15px #51c8ff22;
-  }
-}
-button:focus-visible, input:focus-visible, select:focus-visible {
-  outline: none;
-  border-color: #51c8ff;
-  box-shadow: 0 0 0 2px #51c8ff44,
-              0 0 20px #51c8ff77;
-}
-
-.btn:active {
-  box-shadow: 0 0 15px #51c8ff,
-              0 0 30px #9c72ff;
-}
-
-.task:active {
-  border-color: #51c8ff;
-}
-
-.check.done {
-  box-shadow: 0 0 12px #51edbd99;
-}
-
-@media (hover:hover) {
-  button:hover, .task:hover {
-    border-color: #51c8ff88;
-    box-shadow: 0 0 15px #51c8ff22;
-  }
-}
-
-/* THE CLIMB - ANIMATED BACKGROUND */
-.climb-scene {
-  position: fixed;
-  right: -12px;
-  bottom: 65px;
-  width: min(100vw, 410px);
-  height: 290px;
-  z-index: 0;
-  pointer-events: none;
-  opacity: .24;
-  overflow: hidden;
-}
-
-.climb-scene svg {
-  width: 100%;
-  height: 100%;
-}
-
-.stairs {
-  fill: none;
-  stroke: #51c8ff;
-  stroke-width: 2;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 0 7px #51c8ff);
-}
-
-.goal {
-  fill: none;
-  stroke: #bd83ff;
-  stroke-width: 3;
-  filter: drop-shadow(0 0 9px #9c72ff);
-}
-
-.climber {
-  filter: drop-shadow(0 0 7px #51c8ff);
-}
-
-.climber-line {
-  fill: none;
-  stroke: #70dfff;
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-
-.goal-glow {
-  animation: goalPulse 2s ease-in-out infinite;
-}
-
-@keyframes goalPulse {
-  0%,100% { opacity:.5; }
-  50% { opacity:1; }
-}
-
-@media(prefers-reduced-motion:reduce) {
-  .goal-glow { animation:none; }
-  .climb-scene { opacity:.12; }
-}
-.app, .auth-wrap {
-  position: relative;
-  z-index: 1;
-}
-:root{--bg:#080914;--panel:#111426;--panel2:#171b31;--line:#282c48;--blue:#51c8ff;--purple:#9c72ff;--muted:#9298b4;--white:#f5f6ff;--green:#51edbd}
+:root{--bg:#080914;--blue:#51c8ff;--purple:#9c72ff;--muted:#9298b4;--white:#f5f6ff;--green:#51edbd}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 15% 0%,#19204b 0,transparent 42%),radial-gradient(ellipse at 95% 30%,#29164a 0,transparent 35%),var(--bg);color:var(--white);font-family:"DM Sans",sans-serif;min-height:100vh}
 button,input,select{font:inherit}
 button{cursor:pointer}
+button,.task,.stat,.panel,select{-webkit-tap-highlight-color:transparent;transition:border-color .2s,box-shadow .2s,transform .2s,background .2s}
+button:active,.task:active{transform:scale(.97);box-shadow:0 0 12px #51c8ff,0 0 25px #9c72ff88,inset 0 0 12px #51c8ff22}
+.task:active{border-color:#51c8ff}
+.check.done{box-shadow:0 0 12px #51edbd99}
+@media(hover:hover){button:hover,.task:hover{border-color:#51c8ff88;box-shadow:0 0 15px #51c8ff22}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:none;border-color:#51c8ff;box-shadow:0 0 0 2px #51c8ff44,0 0 20px #51c8ff77}
+.climb-scene{position:fixed;right:-12px;bottom:65px;width:min(100vw,410px);height:290px;z-index:0;pointer-events:none;opacity:.24;overflow:hidden}
+.climb-scene svg{width:100%;height:100%}
+.stairs{fill:none;stroke:#51c8ff;stroke-width:2;stroke-linejoin:round;filter:drop-shadow(0 0 7px #51c8ff)}
+.goal{fill:none;stroke:#bd83ff;stroke-width:3;filter:drop-shadow(0 0 9px #9c72ff)}
+.climber{filter:drop-shadow(0 0 7px #51c8ff)}
+.climber-line{fill:none;stroke:#70dfff;stroke-width:3;stroke-linecap:round}
+.goal-glow{animation:goalPulse 2s ease-in-out infinite}
+@keyframes goalPulse{0%,100%{opacity:.5}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.goal-glow{animation:none}.climb-scene{opacity:.12}.task{animation:none!important}}
+.app,.auth-wrap{position:relative;z-index:1}
 .app{max-width:680px;margin:auto;padding:24px 19px 110px}
 .hidden{display:none!important}
 .brand{font:700 23px "Space Grotesk";letter-spacing:1.4px}
@@ -153,7 +45,7 @@ button{cursor:pointer}
 h1,h2,h3,p{margin-top:0}
 h1{font:700 clamp(30px,8vw,42px) "Space Grotesk";margin-bottom:8px;letter-spacing:-1.5px}
 .sub{color:var(--muted);font-size:14px}
-.panel{background:linear-gradient(145deg,#171c34eF,#101324f2);border:1px solid #343b60;border-radius:23px;padding:20px;box-shadow:0 12px 45px #0005;position:relative;overflow:hidden}
+.panel{background:linear-gradient(145deg,#171c34ef,#101324f2);border:1px solid #343b60;border-radius:23px;padding:20px;box-shadow:0 12px 45px #0005;position:relative;overflow:hidden}
 .panel:before{content:"";position:absolute;width:170px;height:170px;border-radius:50%;background:#7557ff13;filter:blur(35px);right:-60px;top:-75px;pointer-events:none}
 .hero{margin:24px 0 17px}
 .hero-top{display:flex;justify-content:space-between;align-items:center;gap:15px}
@@ -174,28 +66,31 @@ h1{font:700 clamp(30px,8vw,42px) "Space Grotesk";margin-bottom:8px;letter-spacin
 .field{width:100%;background:#0c1021;border:1px solid #333957;border-radius:13px;padding:14px;color:white;outline:none;min-width:0}
 .field:focus{border-color:var(--blue);box-shadow:0 0 0 3px #51c8ff16}
 .btn{border:0;border-radius:13px;padding:13px 17px;color:#080914;font-weight:800;background:linear-gradient(110deg,var(--blue),#9b82ff);box-shadow:0 5px 20px #628dff33}
-.btn:active{transform:scale(.97)}
+.btn:active{box-shadow:0 0 15px #51c8ff,0 0 30px #9c72ff}
 .btn.secondary{background:#242943;color:#dfe5ff;border:1px solid #3a4166;box-shadow:none}
-.btn.danger{background:#3b2033;color:#ff9db7;box-shadow:none}
 .task{display:flex;align-items:center;gap:12px;padding:14px;margin:9px 0;background:#15192d;border:1px solid #2d3452;border-radius:15px;animation:rise .25s ease}
 @keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-.check{width:23px;height:23px;border-radius:8px;border:1.5px solid #697398;background:transparent;color:#07111c;display:grid;place-items:center;flex-shrink:0}
+.check{width:23px;height:23px;border-radius:8px;border:1.5px solid #697398;background:transparent;color:#07111c;display:grid;place-items:center;flex-shrink:0;padding:0}
 .check.done{background:linear-gradient(130deg,var(--blue),var(--green));border:0}
 .task-main{flex:1;min-width:0}
 .task-title{font-size:14px;font-weight:600;overflow-wrap:anywhere}
 .task-meta{font-size:10px;color:var(--muted);margin-top:5px}
 .completed .task-title{text-decoration:line-through;color:#858ba6}
 .delete{background:transparent;border:0;color:#8e94ad;font-size:19px;padding:5px}
-.delete:hover{color:#ff809e}
 .empty{text-align:center;padding:28px 12px;color:var(--muted);font-size:13px}
 .auth-wrap{max-width:420px;margin:10vh auto;padding:20px}
 .auth-card{padding:25px}
 .auth-card h1{font-size:34px}
 .auth-card .field{margin:7px 0}
 .auth-card .btn{width:100%;margin-top:10px}
-.auth-note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:18px}
 .message{font-size:12px;color:var(--blue);margin:12px 0;min-height:18px}
-.bottom{position:fixed;bottom:0;left:0;right:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:#090b18eF;backdrop-filter:blur(18px);border-top:1px solid #292d48;display:flex;justify-content:center;gap:30px;z-index:5}
+.link{background:none;border:0;color:#8abfff;padding:15px;width:100%}
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:16px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px;font-size:10px;color:var(--muted)}
+.bar i{display:block;width:100%;min-height:3px;border-radius:7px 7px 3px 3px;background:linear-gradient(var(--blue),var(--purple))}
+.bar.today{color:var(--blue)}
+.big{font:700 44px "Space Grotesk";display:block;color:var(--blue);text-shadow:0 0 20px #51c8ff66}
+.bottom{position:fixed;bottom:0;left:0;right:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:#090b18ef;backdrop-filter:blur(18px);border-top:1px solid #292d48;display:flex;justify-content:center;gap:40px;z-index:5}
 .bottom button{border:0;background:none;color:#969db9;font-size:11px}
 .bottom button span{display:block;font-size:19px;margin-bottom:3px}
 .bottom button.active{color:var(--blue)}
@@ -207,39 +102,20 @@ h1{font:700 clamp(30px,8vw,42px) "Space Grotesk";margin-bottom:8px;letter-spacin
 
 <div class="climb-scene" aria-hidden="true">
 <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
-
-  <path class="stairs"
-    d="M5 230 H65 V210 H105 V190 H145 V170 H185 V150 H225 V130 H265 V110 H305 V90 H345 V70 H390"/>
-
-  <path class="stairs" opacity=".3"
-    d="M5 240 H65 V220 H105 V200 H145 V180 H185 V160 H225 V140 H265 V120 H305 V100 H345 V80 H390"/>
-
-  <g class="goal-glow">
-    <path class="goal" d="M355 68 V15"/>
-    <path class="goal" d="M355 15 L385 25 L355 35"/>
-    <circle cx="355" cy="15" r="5" fill="#bd83ff"/>
-  </g>
-
-  <g class="climber">
-    <g>
-      <animateTransform attributeName="transform"
-        type="translate"
-        values="35 210;65 190;105 170;145 150;185 130;225 110;265 90;305 70;35 210"
-        keyTimes="0;.125;.25;.375;.5;.625;.75;.875;1"
-        dur="12s"
-        repeatCount="indefinite"/>
-
-      <circle cx="0" cy="-43" r="7" fill="#70dfff"/>
-      <path class="climber-line" d="M0 -35 L0 -15"/>
-      <path class="climber-line" d="M0 -30 L-10 -20 M0 -30 L10 -24"/>
-      <path class="climber-line" d="M0 -15 L-9 0 M0 -15 L9 -2"/>
-
-      <path class="climber-line" d="M-10 -20 L-14 -12 M10 -24 L14 -18"/>
-    </g>
-  </g>
-
+  <path class="stairs" d="M5 230 H65 V210 H105 V190 H145 V170 H185 V150 H225 V130 H265 V110 H305 V90 H345 V70 H390"/>
+  <path class="stairs" opacity=".3" d="M5 240 H65 V220 H105 V200 H145 V180 H185 V160 H225 V140 H265 V120 H305 V100 H345 V80 H390"/>
+  <g class="goal-glow"><path class="goal" d="M355 68 V15"/><path class="goal" d="M355 15 L385 25 L355 35"/><circle cx="355" cy="15" r="5" fill="#bd83ff"/></g>
+  <g class="climber"><g>
+    <animateTransform attributeName="transform" type="translate" values="35 210;65 190;105 170;145 150;185 130;225 110;265 90;305 70;35 210" keyTimes="0;.125;.25;.375;.5;.625;.75;.875;1" dur="12s" repeatCount="indefinite"/>
+    <circle cx="0" cy="-43" r="7" fill="#70dfff"/>
+    <path class="climber-line" d="M0 -35 L0 -15"/>
+    <path class="climber-line" d="M0 -30 L-10 -20 M0 -30 L10 -24"/>
+    <path class="climber-line" d="M0 -15 L-9 0 M0 -15 L9 -2"/>
+    <path class="climber-line" d="M-10 -20 L-14 -12 M10 -24 L14 -18"/>
+  </g></g>
 </svg>
 </div>
+
 <section id="authScreen" class="auth-wrap">
  <div class="panel auth-card">
   <div class="brand">DONE <span>TODAY.</span></div>
@@ -248,95 +124,114 @@ h1{font:700 clamp(30px,8vw,42px) "Space Grotesk";margin-bottom:8px;letter-spacin
   <p class="sub" id="authSubtitle">Sign in and make today count.</p>
   <input id="email" class="field" type="email" placeholder="Email address" autocomplete="email">
   <input id="password" class="field" type="password" placeholder="Password" autocomplete="current-password">
-  <input id="newPassword" class="field hidden" type="password" placeholder="New password">
-  <div id="authMessage" class="message"></div>
+  <input id="newPassword" class="field hidden" type="password" placeholder="New password" autocomplete="new-password">
+  <div id="authMessage" class="message" role="status"></div>
   <button id="authButton" class="btn" onclick="authAction()">Sign in</button>
   <button id="switchButton" class="btn secondary" onclick="switchAuth()">Create account</button>
-  <button id="forgotButton" onclick="forgotPassword()" style="background:none;border:0;color:#8abfff;padding:15px;width:100%">Forgot password?</button>
+  <button id="forgotButton" class="link" onclick="forgotPassword()">Forgot password?</button>
  </div>
 </section>
 
 <main id="appScreen" class="app hidden">
  <div class="top">
   <div class="brand">DONE <span>TODAY.</span></div>
-  <div class="pill">● YOUR SPACE</div>
+  <div class="pill" id="streakPill">0 day streak</div>
  </div>
 
- <div>
+ <!-- TODAY VIEW -->
+ <div id="viewToday">
   <div class="eyebrow" id="todayDate">YOUR DAY</div>
   <h1>Make it count.</h1>
   <p class="sub" id="userEmail">One task at a time.</p>
+
+  <section class="panel hero">
+   <div class="hero-top">
+    <div>
+     <div class="eyebrow">DAILY PROGRESS</div>
+     <h2 style="font:600 23px 'Space Grotesk';margin:10px 0 6px">Keep moving.</h2>
+     <p class="sub" style="margin:0">Every small win matters.</p>
+    </div>
+    <div class="ring" id="progressRing" style="--progress:0%">
+     <div class="ring-inner"><strong id="percent">0%</strong><small>COMPLETE</small></div>
+    </div>
+   </div>
+   <div class="stats">
+    <div class="stat"><b id="total">0</b><small>TOTAL TASKS</small></div>
+    <div class="stat"><b id="done">0</b><small>COMPLETED</small></div>
+    <div class="stat"><b id="left">0</b><small>REMAINING</small></div>
+   </div>
+  </section>
+
+  <div class="section-head"><h2>Today's mission</h2><span class="count" id="taskCount">0 tasks</span></div>
+  <div class="add">
+   <input id="taskInput" class="field" maxlength="120" placeholder="What's your next move?" onkeydown="if(event.key==='Enter')addTask()">
+   <button class="btn" onclick="addTask()">＋ Add</button>
+  </div>
+  <select id="category" class="field" style="margin-bottom:12px" aria-label="Category">
+   <option>Personal</option><option>Study</option><option>Work</option><option>Fitness</option><option>Other</option>
+  </select>
+  <div id="taskList"></div>
+  <div style="display:flex;justify-content:space-between;gap:10px;margin-top:18px">
+   <button class="btn secondary" onclick="clearCompleted()">Archive completed</button>
+   <button class="btn secondary" onclick="signOut()">Sign out</button>
+  </div>
  </div>
 
- <section class="panel hero">
-  <div class="hero-top">
-   <div>
-    <div class="eyebrow">DAILY PROGRESS</div>
-    <h2 style="font:600 23px 'Space Grotesk';margin:10px 0 6px">Keep moving.</h2>
-    <p class="sub" style="margin:0">Every small win matters.</p>
-   </div>
-   <div class="ring" id="progressRing" style="--progress:0%">
-    <div class="ring-inner"><strong id="percent">0%</strong><small>COMPLETE</small></div>
-   </div>
-  </div>
+ <!-- PROGRESS VIEW -->
+ <div id="viewProgress" class="hidden">
+  <h1>Your progress.</h1>
+  <p class="sub">Tasks you finished, day by day.</p>
+  <section class="panel hero">
+   <div class="eyebrow">CURRENT STREAK</div>
+   <span class="big" id="streakBig">0</span>
+   <p class="sub" style="margin:0" id="streakNote">Finish a task today to start your streak.</p>
+  </section>
+  <section class="panel">
+   <div class="eyebrow">LAST 7 DAYS</div>
+   <div class="bars" id="bars"></div>
+  </section>
   <div class="stats">
-   <div class="stat"><b id="total">0</b><small>TOTAL TASKS</small></div>
-   <div class="stat"><b id="done">0</b><small>COMPLETED</small></div>
-   <div class="stat"><b id="left">0</b><small>REMAINING</small></div>
+   <div class="stat"><b id="bestStreak">0</b><small>BEST STREAK</small></div>
+   <div class="stat"><b id="allDone">0</b><small>ALL-TIME DONE</small></div>
+   <div class="stat"><b id="weekDone">0</b><small>THIS WEEK</small></div>
   </div>
- </section>
-
- <div class="section-head">
-  <h2>Today's mission</h2>
-  <span class="count" id="taskCount">0 tasks</span>
  </div>
 
- <div class="add">
-  <input id="taskInput" class="field" maxlength="120" placeholder="What's your next move?" onkeydown="if(event.key==='Enter')addTask()">
-  <button class="btn" onclick="addTask()">＋ Add</button>
- </div>
- <select id="category" class="field" style="margin-bottom:12px">
-  <option>Personal</option><option>Study</option><option>Work</option><option>Fitness</option><option>Other</option>
- </select>
- <div id="taskList"></div>
- <div style="display:flex;justify-content:space-between;gap:10px;margin-top:18px">
-  <button class="btn secondary" onclick="clearCompleted()">Clear completed</button>
-  <button class="btn secondary" onclick="signOut()">Sign out</button>
- </div>
  <p class="sub" style="font-size:10px;text-align:center;margin-top:25px">BUILT FOR THE DAYS THAT MATTER.</p>
 </main>
 
 <nav id="bottomNav" class="bottom hidden">
- <button class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>⌂</span>Home</button>
- <button onclick="document.getElementById('taskInput').focus();window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})"><span>＋</span>Tasks</button>
- <button onclick="showStats()"><span>◈</span>Progress</button>
+ <button id="navToday" class="active" onclick="setView('today')"><span>⌂</span>Today</button>
+ <button id="navProgress" onclick="setView('progress')"><span>◈</span>Progress</button>
 </nav>
-<div id="toast" class="toast hidden"></div>
+<div id="toast" class="toast hidden" role="status"></div>
 
 <script>
 const SUPABASE_URL="https://mzxnsnbdpoogrogummxs.supabase.co";
 const SUPABASE_KEY="sb_publishable_O1l3keiGxcmirZHu6p3Mxg_BlCPHEhC";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let mode="login";
-let currentUser=null;
-let tasks=[];
-let busy=false;
-
+let mode="login",currentUser=null,tasks=[],busy=false,view="today";
 const $=id=>document.getElementById(id);
-function message(text){$("authMessage").textContent=text}
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const dueOf=t=>t.due_date||ymd(new Date(t.created_at));
+function message(t){$("authMessage").textContent=t}
 function notify(text){
  const el=$("toast");el.textContent=text;el.classList.remove("hidden");
- setTimeout(()=>el.classList.add("hidden"),2300);
+ clearTimeout(notify.t);notify.t=setTimeout(()=>el.classList.add("hidden"),2300);
 }
+
+/* AUTH */
 function setMode(next){
- mode=next;
+ mode=next;const r=mode==="reset";
  $("authTitle").textContent=mode==="login"?"Welcome back.":mode==="signup"?"Create your account.":"Reset your password.";
  $("authSubtitle").textContent=mode==="login"?"Sign in and make today count.":mode==="signup"?"Your progress starts here.":"Choose a new password.";
- $("password").classList.toggle("hidden",mode==="reset");
- $("newPassword").classList.toggle("hidden",mode!=="reset");
+ $("email").classList.toggle("hidden",r);
+ $("password").classList.toggle("hidden",r);
+ $("newPassword").classList.toggle("hidden",!r);
  $("authButton").textContent=mode==="login"?"Sign in":mode==="signup"?"Create account":"Update password";
- $("switchButton").classList.toggle("hidden",mode==="reset");
+ $("switchButton").classList.toggle("hidden",r);
  $("forgotButton").classList.toggle("hidden",mode!=="login");
  $("switchButton").textContent=mode==="login"?"Create account":"Back to sign in";
  message("");
@@ -344,31 +239,20 @@ function setMode(next){
 function switchAuth(){setMode(mode==="login"?"signup":"login")}
 async function authAction(){
  if(busy)return;
- const email=$("email").value.trim();
- const password=$("password").value;
- const newPassword=$("newPassword").value;
+ const email=$("email").value.trim(),password=$("password").value,newPassword=$("newPassword").value;
  if(mode!=="reset"&&!email){message("Enter your email address.");return}
  if(mode!=="reset"&&password.length<6){message("Password must be at least 6 characters.");return}
  if(mode==="reset"&&newPassword.length<6){message("New password must be at least 6 characters.");return}
  busy=true;$("authButton").disabled=true;
  try{
   let result;
-  if(mode==="login"){
-   result=await db.auth.signInWithPassword({email,password});
-  }else if(mode==="signup"){
-   result=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
-  }else{
-   result=await db.auth.updateUser({password:newPassword});
-  }
+  if(mode==="login")result=await db.auth.signInWithPassword({email,password});
+  else if(mode==="signup")result=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+  else result=await db.auth.updateUser({password:newPassword});
   if(result.error)throw result.error;
-  if(mode==="signup"&&!result.data.session){
-   message("Account created. Check your email to confirm, then sign in.");
-  }else if(mode==="reset"){
-   message("Password updated. You can now sign in.");
-   setMode("login");
-  }else if(result.data.session){
-   await enterApp(result.data.session.user);
-  }
+  if(mode==="signup"&&!result.data.session)message("Account created. Check your email to confirm, then sign in.");
+  else if(mode==="reset"){message("Password updated. You can now sign in.");setMode("login")}
+  else if(result.data.session)await enterApp(result.data.session.user);
  }catch(e){message(e.message||"Something went wrong.")}
  finally{busy=false;$("authButton").disabled=false}
 }
@@ -394,26 +278,27 @@ async function signOut(){
  $("authScreen").classList.remove("hidden");
  setMode("login");
 }
+
+/* DATA */
 async function loadTasks(){
- const {data,error}=await db.from("tasks").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+ const {data,error}=await db.from("tasks").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(2000);
  if(error){notify("Could not load tasks: "+error.message);return}
- tasks=data||[];
- render();
+ tasks=data||[];render();
 }
 async function addTask(){
  const title=$("taskInput").value.trim();
  if(!title)return;
- const category=$("category").value;
- const {data,error}=await db.from("tasks").insert({user_id:currentUser.id,title,category,completed:false}).select().single();
+ const {data,error}=await db.from("tasks").insert({user_id:currentUser.id,title,category:$("category").value,completed:false,due_date:ymd(new Date())}).select().single();
  if(error){notify(error.message);return}
  tasks.unshift(data);$("taskInput").value="";render();notify("Task added.");
 }
 async function toggleTask(id){
- const task=tasks.find(t=>t.id===id);if(!task)return;
- const {error}=await db.from("tasks").update({completed:!task.completed}).eq("id",id).eq("user_id",currentUser.id);
+ const t=tasks.find(x=>x.id===id);if(!t)return;
+ const completed=!t.completed,completed_at=completed?new Date().toISOString():null;
+ const {error}=await db.from("tasks").update({completed,completed_at}).eq("id",id).eq("user_id",currentUser.id);
  if(error){notify(error.message);return}
- task.completed=!task.completed;render();
- if(task.completed)notify("Another win. Keep going.");
+ t.completed=completed;t.completed_at=completed_at;render();
+ if(completed)notify("Another win. Keep going.");
 }
 async function deleteTask(id){
  const {error}=await db.from("tasks").delete().eq("id",id).eq("user_id",currentUser.id);
@@ -421,52 +306,106 @@ async function deleteTask(id){
  tasks=tasks.filter(t=>t.id!==id);render();
 }
 async function clearCompleted(){
- const ids=tasks.filter(t=>t.completed).map(t=>t.id);
+ const ids=todayTasks().filter(t=>t.completed).map(t=>t.id);
  if(!ids.length){notify("No completed tasks yet.");return}
- const {error}=await db.from("tasks").delete().in("id",ids).eq("user_id",currentUser.id);
+ const {error}=await db.from("tasks").update({archived:true}).in("id",ids).eq("user_id",currentUser.id);
  if(error){notify(error.message);return}
- tasks=tasks.filter(t=>!t.completed);render();notify("Completed tasks cleared.");
+ tasks.forEach(t=>{if(ids.includes(t.id))t.archived=true});
+ render();notify("Completed tasks archived. Your streak is kept.");
 }
+
+/* LOGIC */
+function todayTasks(){
+ const td=ymd(new Date());
+ return tasks.filter(t=>!t.archived&&(dueOf(t)===td||(!t.completed&&dueOf(t)<td)));
+}
+function doneDays(){
+ const s=new Set();
+ tasks.forEach(t=>{if(t.completed&&t.completed_at)s.add(ymd(new Date(t.completed_at)))});
+ return s;
+}
+function streaks(){
+ const s=doneDays(),d=new Date();
+ if(!s.has(ymd(d)))d.setDate(d.getDate()-1);
+ let cur=0;
+ while(s.has(ymd(d))){cur++;d.setDate(d.getDate()-1)}
+ const days=[...s].sort();let best=0,run=0,prev=null;
+ days.forEach(k=>{
+  const [y,m,dd]=k.split("-").map(Number),dt=new Date(y,m-1,dd);
+  if(prev){const n=new Date(prev);n.setDate(n.getDate()+1);run=ymd(n)===k?run+1:1}else run=1;
+  prev=dt;if(run>best)best=run;
+ });
+ return {cur,best};
+}
+
+/* RENDER */
 function render(){
- const total=tasks.length,done=tasks.filter(t=>t.completed).length,left=total-done;
- const pct=total?Math.round(done/total*100):0;
+ const list=todayTasks(),total=list.length,done=list.filter(t=>t.completed).length,left=total-done;
+ const pct=total?Math.round(done/total*100):0,st=streaks();
  $("total").textContent=total;$("done").textContent=done;$("left").textContent=left;
  $("percent").textContent=pct+"%";$("progressRing").style.setProperty("--progress",pct+"%");
  $("taskCount").textContent=total+" "+(total===1?"task":"tasks");
- const list=$("taskList");
- if(!total){list.innerHTML='<div class="panel empty">✦<br><br>Your day is a blank canvas.<br>Add your first task and get moving.</div>';return}
- list.innerHTML="";
- tasks.forEach(t=>{
-  const item=document.createElement("div");
-  item.className="task"+(t.completed?" completed":"");
-  const check=document.createElement("button");
-  check.className="check"+(t.completed?" done":"");
-  check.textContent=t.completed?"✓":"";
-  check.setAttribute("aria-label",t.completed?"Mark incomplete":"Mark complete");
-  check.onclick=()=>toggleTask(t.id);
-  const main=document.createElement("div");main.className="task-main";
-  const title=document.createElement("div");title.className="task-title";title.textContent=t.title;
-  const meta=document.createElement("div");meta.className="task-meta";meta.textContent=t.category||"Personal";
-  main.append(title,meta);
-  const del=document.createElement("button");del.className="delete";del.textContent="×";del.setAttribute("aria-label","Delete task");del.onclick=()=>deleteTask(t.id);
-  item.append(check,main,del);list.append(item);
- });
+ $("streakPill").textContent="🔥 "+st.cur+(st.cur===1?" day streak":" day streak");
+ const box=$("taskList"),td=ymd(new Date());
+ if(!total)box.innerHTML='<div class="panel empty">✦<br><br>Your day is a blank canvas.<br>Add your first task and get moving.</div>';
+ else{
+  box.innerHTML="";
+  list.sort((a,b)=>a.completed-b.completed).forEach(t=>{
+   const item=document.createElement("div");item.className="task"+(t.completed?" completed":"");
+   const check=document.createElement("button");check.className="check"+(t.completed?" done":"");
+   check.textContent=t.completed?"✓":"";check.setAttribute("aria-label",t.completed?"Mark incomplete":"Mark complete");
+   check.onclick=()=>toggleTask(t.id);
+   const main=document.createElement("div");main.className="task-main";
+   const title=document.createElement("div");title.className="task-title";title.textContent=t.title;
+   const meta=document.createElement("div");meta.className="task-meta";
+   meta.textContent=(t.category||"Personal")+(dueOf(t)<td?" · carried over":"");
+   main.append(title,meta);
+   const del=document.createElement("button");del.className="delete";del.textContent="×";del.setAttribute("aria-label","Delete task");del.onclick=()=>deleteTask(t.id);
+   item.append(check,main,del);box.append(item);
+  });
+ }
+ renderProgress(st);
 }
-function showStats(){
- const total=tasks.length,done=tasks.filter(t=>t.completed).length;
- notify(done+" of "+total+" tasks completed so far.");
+function renderProgress(st){
+ $("streakBig").textContent=st.cur;
+ $("streakNote").textContent=st.cur?"Days in a row with at least one task done.":"Finish a task today to start your streak.";
+ $("bestStreak").textContent=st.best;
+ $("allDone").textContent=tasks.filter(t=>t.completed).length;
+ const counts={};
+ tasks.forEach(t=>{if(t.completed&&t.completed_at){const k=ymd(new Date(t.completed_at));counts[k]=(counts[k]||0)+1}});
+ const days=[];
+ for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push({k:ymd(d),l:d.toLocaleDateString("en-IN",{weekday:"narrow"}),today:i===0})}
+ const max=Math.max(1,...days.map(d=>counts[d.k]||0));
+ $("weekDone").textContent=days.reduce((a,d)=>a+(counts[d.k]||0),0);
+ $("bars").innerHTML=days.map(d=>{
+  const n=counts[d.k]||0;
+  return '<div class="bar'+(d.today?" today":"")+'"><span>'+n+'</span><i style="height:'+Math.round(n/max*80)+'px"></i><span>'+d.l+'</span></div>';
+ }).join("");
 }
+function setView(v){
+ view=v;
+ $("viewToday").classList.toggle("hidden",v!=="today");
+ $("viewProgress").classList.toggle("hidden",v!=="progress");
+ $("navToday").classList.toggle("active",v==="today");
+ $("navProgress").classList.toggle("active",v==="progress");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
 $("todayDate").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"}).toUpperCase();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&currentUser)render()});
 
-db.auth.onAuthStateChange((event,session)=>{
+db.auth.onAuthStateChange((event)=>{
  if(event==="PASSWORD_RECOVERY"){setMode("reset");$("authScreen").classList.remove("hidden");$("appScreen").classList.add("hidden");$("bottomNav").classList.add("hidden")}
- if(event==="SIGNED_OUT"){currentUser=null}
+ if(event==="SIGNED_OUT")currentUser=null;
 });
-
 (async()=>{
  const {data:{session}}=await db.auth.getSession();
  if(session)await enterApp(session.user);
 })();
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));
+}
 </script>
 </body>
 </html>
