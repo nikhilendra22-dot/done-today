@@ -612,20 +612,37 @@ function refreshGAI(){
  notify("GAI has refreshed your daily insight.");
 }
 
+
 function speakGAI(){
  const text=$("gaiMessage")?.textContent;
  if(!text)return;
 
  if(!("speechSynthesis" in window)){
-   notify("Speech is not supported on this device.");
+   notify("Speech is not supported.");
    return;
  }
 
  speechSynthesis.cancel();
+
+ const voices=speechSynthesis.getVoices();
+
+ const femaleVoice=voices.find(v =>
+   /female/i.test(v.name) &&
+   /en-IN/i.test(v.lang)
+ ) || voices.find(v =>
+   /female/i.test(v.name) &&
+   /^en/i.test(v.lang)
+ ) || voices.find(v =>
+   /Google UK English Female|Microsoft.*Zira|Samantha/i.test(v.name)
+ );
+
  const speech=new SpeechSynthesisUtterance(text);
  speech.lang="en-IN";
- speech.rate=0.95;
- speech.pitch=1.05;
+ speech.rate=0.92;
+ speech.pitch=1.12;
+
+ if(femaleVoice) speech.voice=femaleVoice;
+
  speechSynthesis.speak(speech);
 }
 
