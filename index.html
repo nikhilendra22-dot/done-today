@@ -195,6 +195,65 @@ h1{font:700 clamp(30px,8vw,42px) "Space Grotesk";margin-bottom:8px;letter-spacin
    <div class="stat"><b id="allDone">0</b><small>ALL-TIME DONE</small></div>
    <div class="stat"><b id="weekDone">0</b><small>THIS WEEK</small></div>
   </div>
+  <!-- SETTINGS VIEW -->
+<div id="viewSettings" class="hidden">
+ <h1>Your settings.</h1>
+ <p class="sub">Build a routine that keeps you moving.</p>
+
+ <section class="panel hero">
+  <div class="eyebrow">NOTIFICATIONS</div>
+  <h2 style="font:600 20px 'Space Grotesk';margin:12px 0">
+   Stay on track.
+  </h2>
+  <p class="sub">Choose which reminders you want to receive.</p>
+
+  <div style="margin:18px 0">
+   <button class="btn" style="width:100%" onclick="enableNotifications()">
+    Enable notifications
+   </button>
+   <p class="sub" id="notificationStatus" style="font-size:11px;margin-top:12px">
+    Notification permission has not been checked.
+   </p>
+  </div>
+
+  <div class="section-head">
+   <h2>Daily reminder</h2>
+   <input id="dailyEnabled" type="checkbox" checked
+    onchange="saveNotificationSettings()">
+  </div>
+  <p class="sub">A reminder to plan your day.</p>
+  <label class="eyebrow" for="dailyTime">REMINDER TIME</label>
+  <input id="dailyTime" class="field" type="time" value="08:00"
+   onchange="saveNotificationSettings()">
+
+  <div class="section-head">
+   <h2>Task reminders</h2>
+   <input id="taskEnabled" type="checkbox" checked
+    onchange="saveNotificationSettings()">
+  </div>
+  <p class="sub">Notifications for task-related reminders.</p>
+
+  <div class="section-head">
+   <h2>Consistency reminders</h2>
+   <input id="consistencyEnabled" type="checkbox" checked
+    onchange="saveNotificationSettings()">
+  </div>
+  <p class="sub">A nudge to protect your daily streak.</p>
+
+  <div class="section-head">
+   <h2>Achievement notifications</h2>
+   <input id="achievementEnabled" type="checkbox" checked
+    onchange="saveNotificationSettings()">
+  </div>
+  <p class="sub">Get notified when you unlock an achievement.</p>
+
+  <button class="btn secondary" style="width:100%;margin-top:15px"
+   onclick="testNotification()">
+   Test notification
+  </button>
+ </section>
+</div>
+  <p class="sub" style="font-size:10px;text-align:center;margin-top:25px">
  </div>
 
  <p class="sub" style="font-size:10px;text-align:center;margin-top:25px">BUILT FOR THE DAYS THAT MATTER.</p>
@@ -203,6 +262,7 @@ h1{font:700 clamp(30px,8vw,42px) "Space Grotesk";margin-bottom:8px;letter-spacin
 <nav id="bottomNav" class="bottom hidden">
  <button id="navToday" class="active" onclick="setView('today')"><span>⌂</span>Today</button>
  <button id="navProgress" onclick="setView('progress')"><span>◈</span>Progress</button>
+ <button id="navSettings" onclick="setView('settings')"><span>⚙</span>Settings</button>
 </nav>
 <div id="toast" class="toast hidden" role="status"></div>
 
@@ -384,10 +444,17 @@ function renderProgress(st){
 }
 function setView(v){
  view=v;
+
  $("viewToday").classList.toggle("hidden",v!=="today");
  $("viewProgress").classList.toggle("hidden",v!=="progress");
+ $("viewSettings").classList.toggle("hidden",v!=="settings");
+
  $("navToday").classList.toggle("active",v==="today");
  $("navProgress").classList.toggle("active",v==="progress");
+ $("navSettings").classList.toggle("active",v==="settings");
+
+ if(v==="settings")loadNotificationSettings();
+
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
