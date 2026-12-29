@@ -773,8 +773,134 @@ const originalEnterApp=enterApp;
 enterApp=async function(user){
  await originalEnterApp(user);
  buildExtras();
+ await loadNotificationSettings();
+};
+/* NOTIFICATION SETTINGS */
+
+const defaultNotificationSettings = {
+ daily_enabled:true,
+ daily_time:"08:00",
+ task_enabled:true,
+ consistency_enabled:true,
+ achievement_enabled:true
 };
 
+let notificationSettings={...defaultNotificationSettings};
+
+async function loadNotificationSettings(){
+ if(!currentUser)return;
+
+ const {data,error}=await db
+  .from("notification_settings")
+  .select("*")
+  .eq("user_id",currentUser.id)
+  .maybeSingle();
+
+ if(error){
+  notify("Could not load notification settings.");
+  return;
+ }
+
+ notificationSettings={
+  ...defaultNotificationSettings,
+  ...(data||{})
+ };
+
+ $("dailyEnabled").checked=notificationSettings.daily_enabled;
+ $("dailyTime").value=notificationSettings.daily_time;
+ $("taskEnabled").checked=notificationSettings.task_enabled;
+ $("consistencyEnabled").checked=notificationSettings.consistency_enabled;
+ $("achievementEnabled").checked=notificationSettings.achievement_enabled;
+
+ updateNotificationStatus();
+}
+
+async function saveNotificationSettings(){
+ if(!currentUser)return;
+
+ notificationSettings={
+  daily_enabled:$("dailyEnabled").checked,
+  daily_time:$("dailyTime").value||"08:00",
+  task_enabled:$("taskEnabled").checked,
+  consistency_enabled:$("consistencyEnabled").checked,
+  achievement_enabled:$("achievementEnabled").checked
+ };
+
+ const {error}=await db
+  .from("notification_settings")
+  .upsert({
+   user_id:currentUser.id,
+   ...notificationSettings,
+   updated_at:new Date().toISOString()
+  });
+
+ if(error){
+  notify("Settings could not be saved: "+error.message);
+  return;
+ }
+
+ notify("Notification preferences saved.");
+}
+
+function updateNotificationStatus(){
+ const el=$("notificationStatus");
+ if(!el)return;
+
+ if(!("Notification" in window)){
+  el.textContent="Notifications are not supported by this browser.";
+ }else{
+  el.textContent="Permission: "+Notification.permission;
+ }
+}
+
+async function enableNotifications(){
+ if(!("Notification" in window)){
+  notify("Notifications are not supported here.");
+  return;
+ }
+
+ if(!("serviceWorker" in navigator)){
+  notify("Service workers are not supported.");
+  return;
+ }
+
+ try{
+  const permission=await Notification.requestPermission();
+
+  updateNotificationStatus();
+
+  if(permission!=="granted"){
+   notify("Notification permission was not granted.");
+   return;
+  }
+
+  notify("Notifications enabled.");
+
+ }catch(error){
+  notify("Could not enable notifications.");
+ }
+}
+
+async function testNotification(){
+ if(!("Notification" in window)||Notification.permission!=="granted"){
+  notify("Enable notification permission first.");
+  return;
+ }
+
+ try{
+  const registration=await navigator.serviceWorker.ready;
+
+  await registration.showNotification("DONE TODAY ✦",{
+   body:"Small steps. Consistent progress. Make today count.",
+   icon:"./icon.svg",
+   badge:"./icon.svg",
+   tag:"done-today-test"
+  });
+
+ }catch(error){
+  notify("Could not display the test notification.");
+ }
+}
 console.log("DONE TODAY 2.0 upgrade loaded.");
 
 </script>
